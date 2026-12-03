@@ -210,30 +210,138 @@ export function Journey({ src, width, height, steps, eyebrow, title }: { src: st
   const [active, setActive] = useState(0);
   const bar = useRef<HTMLDivElement>(null);
 
+  // Which step the section is on (or heading to). Read by the input handlers without re-binding them.
+  const stepRef = useRef(0);
+
+  // Scroll to a step's resting point; one step per gesture is enforced below.
+  const scrollToStep = (i: number) => {
+    const el = section.current;
+    if (!el) return;
+    const total = el.offsetHeight - window.innerHeight;
+    const y = el.getBoundingClientRect().top + window.scrollY + total * ((i + 0.5) / steps.length);
+    stepRef.current = i;
+    const lenis = window.__vwLenis;
+    if (lenis) lenis.scrollTo(y, { duration: reduced() ? 0 : 0.95, force: true });
+    else window.scrollTo({ top: y, behavior: reduced() ? "auto" : "smooth" });
+  };
+
   useEffect(() => {
     const el = section.current;
     if (!el) return;
+    const n = steps.length;
     let raf = 0;
+    let busy = false; // a step move is running; further input is swallowed until it settles
+    let busyFrom = 0;
+    let lastInput = 0; // last wheel/touch/key event inside the section (to sit out trackpad momentum)
+    let lastUser = 0; // last wheel/touch/key anywhere (so link jumps across the section are left alone)
+    let prevTop = el.getBoundingClientRect().top;
+    let releaseT: ReturnType<typeof setTimeout> | undefined;
+
+    const total = () => el.offsetHeight - window.innerHeight;
+    const pinned = () => { const t = el.getBoundingClientRect().top; return t <= 1 && t >= -total() - 1; };
+
+    const release = () => {
+      const now = performance.now();
+      if (now - busyFrom > 900 && now - lastInput > 180) busy = false;
+      else releaseT = setTimeout(release, 60);
+    };
+    const step = (to: number) => {
+      busy = true;
+      busyFrom = performance.now();
+      scrollToStep(Math.max(0, Math.min(n - 1, to)));
+      clearTimeout(releaseT);
+      releaseT = setTimeout(release, 60);
+    };
+    // True when this gesture belongs to the section: pinned, and not leaving past the first or last step.
+    const ours = (dir: number) => pinned() && !(dir < 0 && stepRef.current === 0) && !(dir > 0 && stepRef.current === n - 1);
+    const handle = (dir: number) => {
+      lastInput = performance.now();
+      if (!busy) step(stepRef.current + dir);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      lastUser = performance.now();
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      const dir = Math.sign(e.deltaY);
+      if (!dir) return;
+      if (busy && pinned()) { e.preventDefault(); e.stopImmediatePropagation(); lastInput = performance.now(); return; }
+      if (!ours(dir)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation(); // keep the smooth scroller from moving the page as well
+      handle(dir);
+    };
+
+    let touchY = 0;
+    let touchOurs = false;
+    const onTouchStart = (e: TouchEvent) => { touchY = e.touches[0].clientY; touchOurs = false; lastUser = performance.now(); };
+    const onTouchMove = (e: TouchEvent) => {
+      lastUser = performance.now();
+      const dy = touchY - e.touches[0].clientY;
+      if (!touchOurs && Math.abs(dy) < 6) return;
+      if (touchOurs || busy && pinned() || ours(Math.sign(dy))) {
+        touchOurs = true;
+        if (e.cancelable) e.preventDefault();
+      }
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!touchOurs) return;
+      const dy = touchY - e.changedTouches[0].clientY;
+      if (Math.abs(dy) > 30) handle(Math.sign(dy));
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      const down = ["ArrowDown", "PageDown", " "].includes(e.key) && !e.shiftKey;
+      const up = ["ArrowUp", "PageUp"].includes(e.key) || (e.key === " " && e.shiftKey);
+      if (!down && !up) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      lastUser = performance.now();
+      const dir = down ? 1 : -1;
+      if (!ours(dir) && !(busy && pinned())) return;
+      e.preventDefault();
+      handle(dir);
+    };
+
     const update = () => {
       const r = el.getBoundingClientRect();
-      const total = el.offsetHeight - window.innerHeight;
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
-      setActive(Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999)));
-      if (bar.current) bar.current.style.width = `${Math.round(((p * steps.length) % 1) * 100)}%`;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, total())));
+      const idx = Math.min(n - 1, Math.floor(p * n * 0.999));
+      setActive(idx);
+      if (!busy) stepRef.current = idx;
+      if (bar.current) bar.current.style.width = `${Math.round(((p * n) % 1) * 100)}%`;
+      // A fast scroll that runs into the section stops at the first room (from above) or the last (from below).
+      const user = performance.now() - lastUser < 400;
+      if (user && !busy) {
+        if (prevTop > 0 && r.top <= 0) step(0);
+        else if (prevTop < -total() && r.top >= -total()) step(n - 1);
+      }
+      prevTop = r.top;
     };
     const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); };
     update();
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      window.removeEventListener("wheel", onWheel, { capture: true });
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("keydown", onKey);
+      cancelAnimationFrame(raf);
+      clearTimeout(releaseT);
+    };
+    // scrollToStep only reads refs and the step count.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [steps.length]);
 
-  const go = (i: number) => {
-    const el = section.current;
-    if (!el) return;
-    const total = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: el.offsetTop + total * ((i + 0.5) / steps.length), behavior: reduced() ? "auto" : "smooth" });
-  };
+  const go = (i: number) => scrollToStep(i);
 
   const s = steps[active];
 
