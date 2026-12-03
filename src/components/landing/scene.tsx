@@ -236,6 +236,7 @@ export function Journey({ src, width, height, steps, eyebrow, title }: { src: st
     let lastUser = 0; // last wheel/touch/key anywhere (so link jumps across the section are left alone)
     let prevTop = el.getBoundingClientRect().top;
     let releaseT: ReturnType<typeof setTimeout> | undefined;
+    let lastAbs = 0; // size of the previous wheel delta: trackpad momentum shrinks, a mouse wheel's notches don't
 
     const total = () => el.offsetHeight - window.innerHeight;
     const pinned = () => { const t = el.getBoundingClientRect().top; return t <= 1 && t >= -total() - 1; };
@@ -264,6 +265,11 @@ export function Journey({ src, width, height, steps, eyebrow, title }: { src: st
       if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
       const dir = Math.sign(e.deltaY);
       if (!dir) return;
+      const abs = Math.abs(e.deltaY);
+      const fading = abs < lastAbs * 0.95;
+      lastAbs = abs;
+      // Still scrolling once the camera has settled (a steady wheel or a fresh swipe, not momentum dying out): take the next step.
+      if (busy && !fading && performance.now() - busyFrom > 1100) busy = false;
       if (busy && pinned()) { e.preventDefault(); e.stopImmediatePropagation(); lastInput = performance.now(); return; }
       if (!ours(dir)) return;
       e.preventDefault();
