@@ -199,11 +199,11 @@ export function FloatingScene({
   );
 }
 
-export type JourneyStep = { key: string; tab: string; kicker: string; title: string; body: string; cta?: { label: string; href: string }; colour: string; tint: string; cam: { x: number; y: number; s: number }; label: { x: number; y: number } };
+export type JourneyStep = { key: string; tab: string; kicker: string; title: string; body: string; cta?: { label: string; href: string }; colour: string; tint: string; cam: { x: number; y: number; s: number }; label: { x: number; y: number }; close?: { src: string; pos?: string } };
 
 /**
  * A pinned scroll story: the section holds still while scrolling moves a camera across one wide scene,
- * step by step, with tabs and a step card beside it.
+ * step by step, with tabs and a step card beside it. Steps with a close-up fade into a sharp picture of that room once the camera arrives.
  */
 export function Journey({ src, width, height, steps, eyebrow, title }: { src: string; width: number; height: number; steps: JourneyStep[]; eyebrow: string; title: string }) {
   const section = useRef<HTMLElement>(null);
@@ -241,7 +241,7 @@ export function Journey({ src, width, height, steps, eyebrow, title }: { src: st
     <section ref={section} className="lp-journey relative" style={{ "--n": steps.length } as React.CSSProperties} aria-label={title}>
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
         <div className="mx-auto grid w-full max-w-[1240px] items-center gap-4 px-5 pt-20 desk:gap-6 desk:pt-16 desk:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] desk:gap-12 desk:px-8">
-          <div className="relative aspect-[16/11] overflow-hidden rounded-[22px] desk:rounded-[28px] border border-white/10 bg-[#03091a] shadow-[0_40px_100px_-40px_rgb(0_0_0/0.9)] desk:aspect-[5/4]">
+          <div className="relative aspect-[16/11] overflow-hidden rounded-[22px] desk:rounded-[28px] border border-white/10 bg-[#100b22] shadow-[0_40px_100px_-40px_rgb(0_0_0/0.9)] desk:aspect-[5/4]">
             {/* The scene fills the frame's width; the camera moves the chosen point (image %) to the centre and zooms. */}
             <div
               className="lp-cam absolute top-1/2 left-1/2 w-full"
@@ -249,6 +249,13 @@ export function Journey({ src, width, height, steps, eyebrow, title }: { src: st
             >
               <Image src={src} alt="" fill quality={90} sizes="(min-width: 900px) 1900px, 260vw" className="object-cover" />
             </div>
+            {steps.map((st, i) =>
+              st.close ? (
+                <div key={st.key} className="lp-jclose absolute inset-0" data-on={i === active ? "" : undefined} aria-hidden="true">
+                  <Image src={st.close.src} alt="" fill quality={85} sizes="(min-width: 900px) 700px, 100vw" className="object-cover" style={{ objectPosition: st.close.pos ?? "50% 50%" }} />
+                </div>
+              ) : null,
+            )}
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgb(5_13_14/0.75))]" />
             <span key={s.key} className="lp-pop-label absolute font-mono text-[12px] font-bold tracking-[.18em] uppercase" style={{ left: `${s.label.x}%`, top: `${s.label.y}%`, color: s.tint, borderColor: `color-mix(in srgb, ${s.colour} 60%, transparent)` }}>
               {s.tab}
