@@ -199,11 +199,11 @@ export function FloatingScene({
   );
 }
 
-export type JourneyStep = { key: string; tab: string; kicker: string; title: string; body: string; cta?: { label: string; href: string }; colour: string; tint: string; cam: { x: number; y: number; s: number }; label: { x: number; y: number }; close?: { src: string; pos?: string } };
+export type JourneyStep = { key: string; tab: string; kicker: string; title: string; body: string; cta?: { label: string; href: string }; colour: string; tint: string; cam: { x: number; y: number; s: number }; label: { x: number; y: number } };
 
 /**
  * A pinned scroll story: the section holds still while scrolling moves a camera across one wide scene,
- * step by step, with tabs and a step card beside it. Steps with a close-up fade into a sharp picture of that room once the camera arrives.
+ * step by step, with tabs and a step card beside it.
  */
 export function Journey({ src, width, height, steps, eyebrow, title }: { src: string; width: number; height: number; steps: JourneyStep[]; eyebrow: string; title: string }) {
   const section = useRef<HTMLElement>(null);
@@ -249,13 +249,6 @@ export function Journey({ src, width, height, steps, eyebrow, title }: { src: st
             >
               <Image src={src} alt="" fill quality={90} sizes="(min-width: 900px) 1900px, 260vw" className="object-cover" />
             </div>
-            {steps.map((st, i) =>
-              st.close ? (
-                <div key={st.key} className="lp-jclose absolute inset-0" data-on={i === active ? "" : undefined} aria-hidden="true">
-                  <Image src={st.close.src} alt="" fill quality={85} sizes="(min-width: 900px) 700px, 100vw" className="object-cover" style={{ objectPosition: st.close.pos ?? "50% 50%" }} />
-                </div>
-              ) : null,
-            )}
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgb(5_13_14/0.75))]" />
             <span key={s.key} className="lp-pop-label absolute font-mono text-[12px] font-bold tracking-[.18em] uppercase" style={{ left: `${s.label.x}%`, top: `${s.label.y}%`, color: s.tint, borderColor: `color-mix(in srgb, ${s.colour} 60%, transparent)` }}>
               {s.tab}
