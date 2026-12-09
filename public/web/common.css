@@ -1,0 +1,56 @@
+/* VentureWeavers preview: shared tokens and pieces */
+@font-face{font-family:"Chakra Petch";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/chakra-petch-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/nunito-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/nunito-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/nunito-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Nunito Sans";font-weight:800;font-style:normal;font-display:swap;src:url(fonts/nunito-sans-latin-800-normal.woff2) format("woff2")}
+
+:root {
+  --ink: #0b1214;
+  --ink-2: #0f1a1d;
+  --surface: rgba(220, 241, 221, 0.04);
+  --line: rgba(220, 241, 221, 0.10);
+  --mint: #dcf1dd;
+  --soft: #a9c8c2;
+  --muted: #6f8a86;
+  --teal: #29be9c;
+  --deep: #02686f;
+  --paper: #f3f8f5;
+  --outloud: #e39b2d;
+  --tvs: #1f4fa3;
+  --tvs-tint: #8aaef0;
+  --brickr: #b5532f;
+  --brickr-tint: #e8896a;
+  --eureka: #7c5ce0;
+  --eureka-tint: #b4a2f5;
+  --veaas: #8dbf2e;
+  --veaas-tint: #b4dd5e;
+  --head: "Chakra Petch", Arial, sans-serif;
+  --text: "Nunito Sans", Arial, sans-serif;
+  --r: 22px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ink); color: var(--mint); }
+body { font-family: var(--text); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3, .head { font-family: var(--head); font-weight: 600; line-height: 1.08; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+.eyebrow { font-family: var(--head); font-size: 12px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--teal); }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid transparent; font-weight: 800; font-size: 14px; transition: transform .2s, background .2s, border-color .2s; }
+.btn-primary { background: var(--teal); color: #052a24; }
+.btn-primary:hover { transform: translateY(-1px); background: #37d3ae; }
+.btn-ghost { border-color: rgba(220, 241, 221, 0.25); color: var(--mint); background: rgba(220, 241, 221, 0.04); backdrop-filter: blur(10px); }
+.btn-ghost:hover { border-color: var(--teal); }
+.glass { background: linear-gradient(180deg, rgba(220, 241, 221, 0.07), rgba(220, 241, 221, 0.03)); border: 1px solid var(--line); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--teal)); box-shadow: 0 0 12px var(--c, var(--teal)); flex: none; }
+.toast{position:fixed;z-index:200;left:50%;bottom:58px;transform:translate(-50%,20px);opacity:0;padding:10px 18px;border-radius:14px;background:#10201f;border:1px solid rgba(41,190,156,.45);color:var(--mint);font-weight:700;font-size:13.5px;box-shadow:0 20px 50px -10px #000;transition:.3s;pointer-events:none;max-width:min(92vw,460px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.preview-badge { position: fixed; z-index: 90; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 999px; background: rgba(11, 18, 20, 0.85); border: 1px solid var(--line); color: var(--soft); backdrop-filter: blur(10px); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
