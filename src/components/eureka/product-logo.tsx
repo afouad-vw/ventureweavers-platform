@@ -1,18 +1,23 @@
 import { cn } from "@/lib/cn";
-import { PRODUCT_INFO, type Product } from "@/lib/eureka";
+import type { ProductInfo } from "@/lib/eureka";
 
-/** A product's main logo, sized by its height. It is drawn for the product's own banner colours. */
-export function ProductLogo({ product, height, className }: { product: Product; height: number; className?: string }) {
-  const info = PRODUCT_INFO[product];
-  // eslint-disable-next-line @next/next/no-img-element -- SVG logo, sized by its height
+/** A product's main logo, sized by its height, drawn for the product's own banner colours. No logo: its name as a text logo. */
+export function ProductLogo({ info, height, className }: { info: ProductInfo; height: number; className?: string }) {
+  if (!info.logo.main) {
+    return (
+      <span className={cn("font-display font-bold leading-none tracking-tight", className)} style={{ fontSize: Math.round(height * 0.86), color: info.brand.fg }}>
+        {info.name}
+      </span>
+    );
+  }
+  // eslint-disable-next-line @next/next/no-img-element -- logo, sized by its height
   return <img src={info.logo.main} alt={info.name} style={{ height: Math.round(height * info.logoScale) }} className={cn("w-auto max-w-full", className)} />;
 }
 
 /** The product's banner: its main logo on its own brand background. */
-export function ProductBanner({ product, className, children }: { product: Product; className?: string; children?: React.ReactNode }) {
-  const { brand } = PRODUCT_INFO[product];
+export function ProductBanner({ info, className, children }: { info: ProductInfo; className?: string; children?: React.ReactNode }) {
   return (
-    <div className={cn("relative overflow-hidden", className)} style={{ backgroundColor: brand.bg, color: brand.fg }}>
+    <div className={cn("relative overflow-hidden", className)} style={{ backgroundColor: info.brand.bg, color: info.brand.fg }}>
       {children}
     </div>
   );

@@ -269,3 +269,56 @@
 .au-spaces i { width: 7px; height: 7px; border-radius: 9999px; background: var(--c); }
 @media (max-width: 520px) { .au-card { padding: 24px 20px; border-radius: 24px; } .au-logo img { width: 170px; } }
 @media (prefers-reduced-motion: reduce) { .au-card { animation: none; } }
+
+/* ===================================================== Particle-field look (Phase 20, 2026-12-09)
+   One living field of dots (public/web/field.js) draws each pillar's form: Home shows all five at once (the lineup),
+   each pillar slide one form over its big outline word, My space none. Same look as the website. */
+.hs-grain { display: none; }
+.hs-field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .35s; }
+.hs-field.off { opacity: 0; }
+.no-gl .hs-field { display: none; }
+
+/* pillar slides: the form sits in the scene box; its big name is drawn as an outline behind it */
+.hs-word { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-family: var(--font-display); font-weight: 700; font-size: clamp(80px, 21vw, 330px); line-height: 1; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--c) 50%, transparent); background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--c) 35%, transparent) 50%, transparent 60%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; animation: hs-shine 7s linear infinite; pointer-events: none; opacity: .75; translate: calc(var(--p, 0) * 30%) 0; }
+@keyframes hs-shine { to { background-position: -300% 0; } }
+.hs-bld { display: block; width: min(62vw, 680px); max-width: 100%; height: 100%; border-radius: 24px; }
+.hs-bld:focus-visible { outline: 2px solid var(--t); outline-offset: -8px; }
+
+/* Home: the lineup, every pillar at once (number, tag and name only) */
+.hs-slide.hs-s-house { padding: 18px max(22px, calc((100vw - 1280px) / 2)) 24px; }
+.hs-home { display: flex; flex-direction: column; align-items: stretch; gap: 8px; container-type: normal; }
+.hs-hm-head { display: flex; flex-direction: column; gap: 6px; }
+.hs-hm-head .hs-kick { color: #5fe0c0; }
+.hs-hm-ttl { margin: 0; font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 46px); line-height: 1; font-weight: 600; }
+.hs-lineup { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: center; }
+.hs-ln { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; padding: 0; background: none; color: inherit; text-align: center; animation: hs-tile-in .9s calc(var(--i) * 90ms + .2s) cubic-bezier(.2, .7, .2, 1) both; transition: translate .5s cubic-bezier(.2, .7, .2, 1); }
+@keyframes hs-tile-in { from { opacity: 0; } }
+.hs-ln:nth-child(even) { translate: 0 -13%; }
+.hs-ln:nth-child(odd) { translate: 0 7%; }
+.hs-ln:nth-child(even):hover { translate: 0 -17%; }
+.hs-ln:nth-child(odd):hover { translate: 0 3%; }
+.hs-ln-vis { width: 128%; margin: 0 -14%; aspect-ratio: 1; max-height: 52vh; position: relative; }
+.hs-ln-vis::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 2%; height: 10%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 35%, transparent), transparent); filter: blur(6px); opacity: .7; transition: opacity .4s; }
+.hs-ln:hover .hs-ln-vis::after { opacity: 1; }
+.hs-ln-txt { display: flex; flex-direction: column; gap: 2px; align-items: center; }
+.hs-ln-txt small { font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--t); }
+.hs-ln-txt b { font-family: var(--font-display); font-weight: 600; font-size: clamp(20px, 2vw, 28px); line-height: 1.05; color: #fff; }
+.hs-ln:focus-visible { outline: none; }
+.hs-ln:focus-visible .hs-ln-txt b { text-decoration: underline; text-decoration-color: var(--t); }
+.hs-o-txt { font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: .02em; }
+
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  .hs-slide.hs-s-house { padding: 54px 16px calc(14px + env(safe-area-inset-bottom)); }
+  .hs-hm-ttl { font-size: 28px; }
+  .hs-lineup { display: flex; flex-direction: column; gap: 0; }
+  .hs-ln, .hs-ln:nth-child(odd), .hs-ln:nth-child(even), .hs-ln:nth-child(odd):hover, .hs-ln:nth-child(even):hover { translate: none; flex: 1; min-height: 0; flex-direction: row; gap: 12px; width: 100%; text-align: left; }
+  .hs-ln:nth-child(even) { flex-direction: row-reverse; text-align: right; }
+  .hs-ln-vis { width: 40%; height: 100%; margin: 0; aspect-ratio: auto; max-height: none; flex: none; }
+  .hs-ln-txt { align-items: flex-start; flex: 1; }
+  .hs-ln:nth-child(even) .hs-ln-txt { align-items: flex-end; }
+  .hs-ln-txt b { font-size: 20px; }
+  .hs-ln-txt small { font-size: 9.5px; letter-spacing: .1em; }
+  .hs-word { top: 34%; }
+  .hs-bld { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .hs-ln { opacity: 1 !important; } }

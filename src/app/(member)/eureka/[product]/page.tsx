@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import { getMember } from "@/lib/auth/guards";
 import { myWaitlist, qqLog, qqStages } from "@/lib/brickr/queries";
 import { isProduct, PRODUCT_INFO } from "@/lib/eureka";
+import { loadProducts } from "@/lib/eureka-server";
 import { formatDate } from "@/lib/events/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ product: string }> }): Promise<Metadata> {
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ product: 
 export default async function ProductPage({ params, searchParams }: { params: Promise<{ product: string }>; searchParams: Promise<{ ref?: string; tab?: string }> }) {
   const [{ product }, { ref, tab }] = await Promise.all([params, searchParams]);
   if (!isProduct(product)) notFound();
-  const info = PRODUCT_INFO[product];
+  const info = (await loadProducts())[product];
   // The house look's "Waiting list" section shows only the waitlist card.
   const waitlistOnly = tab === "waitlist";
   const refCode = ref && /^[2-9A-Z]{8}$/.test(ref) ? ref : null;
@@ -39,9 +40,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
         description={info.description}
         actions={mine ? <StatusPill tone="ok">On the waitlist</StatusPill> : undefined}
       />
-      <ProductBanner product={product} className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-line px-5 py-5 shadow-depth desk:px-7">
+      <ProductBanner info={info} className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-line px-5 py-5 shadow-depth desk:px-7">
         <div className="flex min-w-0 flex-col gap-2.5">
-          <ProductLogo product={product} height={44} />
+          <ProductLogo info={info} height={44} />
           <span className="text-[13.5px]" style={{ color: info.brand.muted }}>{info.tagline}</span>
         </div>
         {mine ? (

@@ -34,6 +34,12 @@ export async function middleware(req: NextRequest) {
     return res;
   };
 
+  // BLong left the member app (Phase 20): it is a product in Eureka now, so old links land on its page.
+  const p0 = req.nextUrl.pathname;
+  if ((d.surface === "app" || d.surface === "path") && (p0 === "/blong" || p0.startsWith("/blong/"))) {
+    return NextResponse.redirect(new URL("/eureka/blong", req.url), 307);
+  }
+
   // The landing page has no accounts; everything else keeps the sign-in session fresh.
   if (d.surface === "site") return build();
   const { res, signedIn } = await refreshSession(req, build);

@@ -117,3 +117,33 @@ export async function exportWaitlistCsv(product: Product): Promise<{ ok: true; c
     csv: toCsv(["Name", "Email", "Joined as", "Feedback calls", "Invited by", "Member account", "Joined"], rows.map((w) => [w.name, w.email, w.role, w.feedback_calls ? "Yes" : "No", w.invited_by, w.member ? "Yes" : "No", formatDate(w.joined_at)])),
   };
 }
+
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+const LOGO = /^(\/brand\/products\/[a-z0-9/_.-]+|https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/product-logos\/[A-Za-z0-9/_.-]+\.(png|svg|webp))$/;
+
+/** Save a product's details: name, line, description, logos and brand colours (eureka_products). */
+export async function saveProductDetails(form: FormData): Promise<ActionResult> {
+  const admin = await requireAdmin("quidquo.manage");
+  const product = productOf(form);
+  if (!product) return { ok: false, error: "Choose a product." };
+  const s = (k: string) => String(form.get(k) ?? "").replace(/\s+/g, " ").trim();
+  const row = {
+    name: s("name").slice(0, 40),
+    tagline: s("tagline").slice(0, 80),
+    description: s("description").slice(0, 400),
+    logo_url: s("logo_url") || null,
+    mark_url: s("mark_url") || null,
+    bg: s("bg"), fg: s("fg"), accent: s("accent"), accent_text: s("accent_text"),
+    updated_by: admin.userId,
+  };
+  if (!row.name || !row.tagline || !row.description) return { ok: false, error: "Add a name, a short line and a description." };
+  if (![row.bg, row.fg, row.accent, row.accent_text].every((c) => HEX.test(c))) return { ok: false, error: "Colours must look like #1A2B3C." };
+  if ((row.logo_url && !LOGO.test(row.logo_url)) || (row.mark_url && !LOGO.test(row.mark_url))) return { ok: false, error: "That logo can't be used. Upload it again." };
+  const supabase = await createClient();
+  const { error, count } = await supabase.from("eureka_products").update(row, { count: "exact" }).eq("key", product);
+  if (error || !count) return { ok: false, error: "Couldn't save. Please try again." };
+  await audit(admin.userId, "update", "eureka_products", { entityId: product, after: row });
+  refresh();
+  revalidatePath("/", "layout");
+  return { ok: true, message: `${row.name} saved` };
+}

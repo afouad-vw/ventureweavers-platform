@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Briefcase, Building2, CreditCard, Flag, FlaskConical, FolderKanban, GraduationCap, House, Inbox, Megaphone, MessageSquare, Mic, Network, Radio, ScanLine, ShieldCheck, User, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, BookOpen, Briefcase, Building2, CreditCard, FlaskConical, FolderKanban, GraduationCap, House, Inbox, Megaphone, MessageSquare, Mic, Network, Radio, ScanLine, ShieldCheck, User, Users, type LucideIcon } from "lucide-react";
 
 export type Thread = "Outloud" | "TVS" | "BRICKR" | "QuidQuo";
 
@@ -18,7 +18,7 @@ export const memberSpaces: NavItem[] = [
   { href: "/tvs", label: "TVS", icon: GraduationCap, thread: "TVS", kind: "Education" },
   { href: "/brickr", label: "BRICKR", icon: Briefcase, thread: "BRICKR", kind: "Services" },
   { href: "/eureka", label: "Eureka", icon: FlaskConical, thread: "QuidQuo", kind: "Products" },
-  { href: "/blong/networking", label: "BLong", icon: Network, kind: "Community" },
+  { href: "/veaas", label: "VEaaS", icon: Network, kind: "Organisations" },
   { href: "/library", label: "Library", icon: BookOpen, kind: "Resources" },
 ];
 
@@ -34,7 +34,6 @@ export const adminMain: NavItem[] = [
   { href: "/admin/projects", label: "Projects", icon: FolderKanban },
   { href: "/admin/requests", label: "Requests", icon: Inbox },
   { href: "/admin/messages", label: "Messages", icon: MessageSquare },
-  { href: "/admin/community", label: "Community", icon: Flag },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
 ];
 

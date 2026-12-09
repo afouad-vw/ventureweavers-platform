@@ -9,14 +9,19 @@ export const HOUSE_COOKIE = "vw_ui";
 export const CLASSIC_VALUE = "classic";
 export const isHouseLook = (cookie: string | undefined) => cookie !== CLASSIC_VALUE;
 
-export type SpaceKey = "house" | "outloud" | "tvs" | "brickr" | "quidquo" | "blong" | "me";
+export type SpaceKey = "house" | "outloud" | "tvs" | "brickr" | "quidquo" | "veaas" | "me";
 
-export type DockItem = { label: string; href: string; icon: string; colour: string; signOut?: boolean; /** A logo shown in place of the icon. */ img?: string };
+export type DockItem = { label: string; href: string; icon: string; colour: string; signOut?: boolean; /** A logo shown in place of the icon. */ img?: string; /** Short text shown in place of the icon (a product without a mark). */ text?: string };
 
 export type Slide = {
   key: SpaceKey;
   /** Short name for the pager and Next button. */
   short: string;
+  /** Home's lineup: number and tag above the name. */
+  n?: string;
+  tag?: string;
+  /** The big outline word behind the form. */
+  word?: string;
   name: string;
   kicker: string;
   line: string;
@@ -25,18 +30,18 @@ export type Slide = {
   dock: DockItem[];
 };
 
-export const COLOURS = { teal: "#29BE9C", outloud: "#E39B2D", tvs: "#1F4FA3", brickr: "#B5532F", quidquo: "#7C5CE0", blong: "#8DBF2E" } as const;
-export const TINTS = { teal: "#5fe0c0", outloud: "#F2B65A", tvs: "#8AAEF0", brickr: "#E8896A", quidquo: "#B4A2F5", blong: "#B4DD5E" } as const;
+export const COLOURS = { teal: "#29BE9C", outloud: "#E39B2D", tvs: "#1F4FA3", brickr: "#B5532F", quidquo: "#7C5CE0", veaas: "#8DBF2E" } as const;
+export const TINTS = { teal: "#5fe0c0", outloud: "#F2B65A", tvs: "#8AAEF0", brickr: "#E8896A", quidquo: "#B4A2F5", veaas: "#B4DD5E" } as const;
 
 export const SLIDES: Slide[] = [
   {
-    key: "house", short: "House", name: "VentureWeavers", kicker: "One house · five spaces",
-    line: "Tap a space on the house, or use the arrow to walk through it.", colour: COLOURS.teal, tint: TINTS.teal,
-    // No icons on the house itself: the top row and the house lead to each space.
+    key: "house", short: "Home", name: "Your pillars", kicker: "Welcome back",
+    line: "", colour: COLOURS.teal, tint: TINTS.teal,
+    // Home shows every pillar's form at once; tapping one opens it.
     dock: [],
   },
   {
-    key: "outloud", short: "Outloud", name: "Outloud", kicker: "Content · Live and digital", line: "Live in the room. Shared on screen.",
+    key: "outloud", short: "Outloud", name: "Outloud", n: "01", tag: "Media", word: "OUTLOUD", kicker: "01 · Media · Live and digital", line: "Live in the room. Shared on screen.",
     colour: COLOURS.outloud, tint: TINTS.outloud,
     dock: [
       { label: "Live content", href: "/outloud", icon: "radio", colour: COLOURS.outloud },
@@ -45,7 +50,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    key: "tvs", short: "TVS", name: "The Venture School", kicker: "Education · Practical and dynamic", line: "Learn it in practice. Lead it in motion.",
+    key: "tvs", short: "TVS", name: "The Venture School", n: "02", tag: "Education", word: "TVS", kicker: "02 · Education · Practical and dynamic", line: "Learn it in practice. Lead it in motion.",
     colour: COLOURS.tvs, tint: TINTS.tvs,
     dock: [
       { label: "Programs", href: "/tvs", icon: "cap", colour: COLOURS.tvs },
@@ -54,7 +59,7 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    key: "brickr", short: "BRICKR", name: "BRICKR", kicker: "Services · Hands-on, not hands-off", line: "We don't consult and leave. We build together.",
+    key: "brickr", short: "BRICKR", name: "BRICKR", n: "03", tag: "Leadership", word: "BRICKR", kicker: "03 · Fractional leadership & mentorship", line: "We don't consult and leave. We build together.",
     colour: COLOURS.brickr, tint: TINTS.brickr,
     dock: [
       { label: "Fractional services", href: "/brickr?kind=fractional", icon: "brief", colour: COLOURS.brickr },
@@ -62,25 +67,26 @@ export const SLIDES: Slide[] = [
     ],
   },
   {
-    key: "quidquo", short: "Eureka", name: "Eureka", kicker: "Products · Lab", line: "Where VentureWeavers builds its own products, in the open.",
+    key: "quidquo", short: "Eureka", name: "Eureka", n: "04", tag: "Products lab", word: "EUREKA", kicker: "04 · Products lab", line: "Where we build our own products, in the open.",
     colour: COLOURS.quidquo, tint: TINTS.quidquo,
     dock: [
       { label: "All products", href: "/eureka", icon: "lab", colour: COLOURS.quidquo },
       { label: "QuidQuo", href: "/eureka/quidquo", icon: "cpu", colour: COLOURS.quidquo, img: "/brand/products/quidquo/mark-mono-bone.svg" },
       { label: "Handlr", href: "/eureka/handlr", icon: "bot", colour: COLOURS.quidquo, img: "/brand/products/handlr/mark-white.svg" },
+      { label: "BLong", href: "/eureka/blong", icon: "users", colour: COLOURS.quidquo, text: "BL" },
     ],
   },
   {
-    key: "blong", short: "BLong", name: "BLong", kicker: "Community · Engage and connect", line: "Where members meet, talk and grow together.",
-    colour: COLOURS.blong, tint: TINTS.blong,
+    key: "veaas", short: "VEaaS", name: "VEaaS", n: "+", tag: "For organisations", word: "VEAAS", kicker: "Venture Ecosystem-as-a-Service · For organisations",
+    line: "We build a working venture ecosystem with you, run it, then hand it over.",
+    colour: COLOURS.veaas, tint: TINTS.veaas,
     dock: [
-      { label: "Communities", href: "/blong/communities", icon: "users", colour: COLOURS.blong },
-      { label: "Discussions", href: "/blong/discussions", icon: "chat", colour: COLOURS.blong },
-      { label: "Networking", href: "/blong/networking", icon: "net", colour: COLOURS.blong },
+      { label: "Overview", href: "/veaas", icon: "grid", colour: COLOURS.veaas },
+      { label: "Request a meeting", href: "/veaas/request", icon: "calplus", colour: COLOURS.veaas },
     ],
   },
   {
-    key: "me", short: "My space", name: "My space", kicker: "Your corner of the house", line: "Your tickets, learning, requests, payments and everything you have saved.",
+    key: "me", short: "My space", name: "My space", kicker: "Welcome back", line: "Your tickets, learning, requests, payments and everything you have saved.",
     colour: COLOURS.teal, tint: TINTS.teal,
     dock: [
       { label: "Tickets", href: "/my-space?tab=tickets", icon: "ticket", colour: COLOURS.outloud },
@@ -115,6 +121,9 @@ const SUBS: Record<string, string> = {
   "All products": "Our products lab: what we're building and where each product is.",
   QuidQuo: "AI for capital formation, built in the open. Follow every stage and join the waiting list.",
   Handlr: "An AI executive assistant for professionals and businesses. Follow every stage and join the waiting list.",
+  BLong: "A community platform for ecosystems and organisations, white-labelled under your brand. Follow every stage and join the waiting list.",
+  Overview: "Venture Ecosystem-as-a-Service: a complete, working venture ecosystem, designed for your market or your audience.",
+  "Request a meeting": "Tell us about your organisation and what you want to build. We review every request and send you a link to book a call.",
   Tickets: "Your seats for shows and masterclasses.",
   Learning: "Programs and masterclasses you have applied to or joined.",
   Requests: "Meetings and requests you have sent to the team.",
@@ -123,17 +132,14 @@ const SUBS: Record<string, string> = {
   Saved: "Shows, programs, services and posts you saved for later.",
   "Profile settings": "How you appear to the team, and how we reach you.",
   Library: "Guides, templates and resources from the team.",
-  Messages: "Your conversations with the VentureWeavers team and with other members.",
-  Home: "What's next for you and what's new across the house.",
+  Messages: "Your conversations with the VentureWeavers team.",
+  Home: "What's next for you and what's new across VentureWeavers.",
   Notifications: "Everything that needs your attention.",
   Search: "Find shows, programs, services and posts.",
   "Share your news": "Tell us what happened at your business.",
-  Communities: "Groups around a topic, an industry, a role or a place. Join one or start your own.",
-  Discussions: "Rooms to talk one topic through. Join an open room, ask to join, or start one.",
-  Networking: "Find members, follow them, and see what the people you follow are up to.",
 };
 
-const SPACE_NAMES: Record<SpaceKey, string> = { house: "VentureWeavers", outloud: "Outloud", tvs: "The Venture School", brickr: "BRICKR", quidquo: "Eureka", blong: "BLong", me: "My space" };
+const SPACE_NAMES: Record<SpaceKey, string> = { house: "VentureWeavers", outloud: "Outloud", tvs: "The Venture School", brickr: "BRICKR", quidquo: "Eureka", veaas: "VEaaS", me: "My space" };
 
 /** Which space and section a member page belongs to, for the panel header and the slide behind it. */
 export function panelMeta(pathname: string, search: string | URLSearchParams = ""): PanelMeta {
@@ -169,14 +175,11 @@ export function panelMeta(pathname: string, search: string | URLSearchParams = "
     case "eureka":
       if (seg[1] === "quidquo") return make("quidquo", "QuidQuo", "cpu", false);
       if (seg[1] === "handlr") return make("quidquo", "Handlr", "bot", false);
+      if (seg[1] === "blong") return make("quidquo", "BLong", "users", false);
       return make("quidquo", "All products", "lab");
-    case "blong":
-      if (seg[1] === "members") return make("blong", "Member", "user");
-      if (seg[1] === "communities") return make("blong", "Communities", "users", seg.length > 2);
-      if (seg[1] === "discussions") return make("blong", "Discussions", "chat", seg.length > 2);
-      return make("blong", "Networking", "net", false);
+    case "veaas":
+      return seg[1] === "request" ? make("veaas", "Request a meeting", "calplus", false) : make("veaas", "Overview", "grid", false);
     case "my-space": {
-      if (tab === "privacy") return make("me", "Profile settings", "sliders");
       const item = SLIDES[slideIndex("me")].dock.find((d) => d.href === `/my-space?tab=${tab}`);
       return item ? make("me", item.label, item.icon) : make("me", "Tickets", "ticket");
     }

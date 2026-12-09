@@ -1,42 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { LinkTabs } from "@/components/ui/link-tabs";
 import { PageHeader } from "@/components/ui/misc";
 import { requireMember } from "@/lib/auth/guards";
-import { isUuid } from "@/lib/blong/format";
-import { dmMessages, myDmThreads } from "@/lib/blong/queries";
-import { myConversation, myUnreadMessages } from "@/lib/messages/queries";
-import { MemberChats } from "./member-chats";
+import { myConversation } from "@/lib/messages/queries";
 import { MemberMessages } from "./member-messages";
 
 export const metadata: Metadata = { title: "Messages" };
 
-/** Messages: two tabs, the conversation with the VentureWeavers team and chats with other members. */
-export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ tab?: string; chat?: string }> }) {
-  const me = await requireMember("/messages");
-  const { tab: raw, chat: rawChat } = await searchParams;
-  const tab = raw === "members" ? "members" : "team";
-  const chat = isUuid(rawChat) ? rawChat : null;
-  const [threads, teamUnread] = await Promise.all([myDmThreads(), myUnreadMessages().catch(() => 0)]);
-  const memberUnread = threads.reduce((n, t) => n + t.unread, 0);
+/** Messages: the conversation with the VentureWeavers team. (Member-to-member chats left with BLong, now a Eureka product.) */
+export default async function MessagesPage() {
+  await requireMember("/messages");
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="house-hide"><PageHeader title="Messages" description="The VentureWeavers team, and members you follow." /></div>
-      <LinkTabs
-        label="Messages"
-        value={tab}
-        hrefFor={(v) => (v === "team" ? "/messages" : "/messages?tab=members")}
-        items={[
-          { value: "team", label: "VentureWeavers", count: tab === "team" ? null : teamUnread || null },
-          { value: "members", label: "Members", count: memberUnread || null },
-        ]}
-      />
-      {tab === "members" ? (
-        <MemberChats me={me.id} initialThreads={threads} initialMessages={chat ? await dmMessages(chat) : []} chat={chat} />
-      ) : (
-        <TeamConversation />
-      )}
+      <div className="house-hide"><PageHeader title="Messages" description="Your conversation with the VentureWeavers team." /></div>
+      <TeamConversation />
     </div>
   );
 }

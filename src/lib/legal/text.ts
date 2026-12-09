@@ -1,4 +1,4 @@
-/** Privacy policy and terms of use, approved by Ahmed on 2026-11-16; BLong sections added with Phase 18 (2026-11-24), review and automatic moderation with Phase 19 (2026-11-24). Edit here; the pages render this Markdown. */
+/** Privacy policy and terms of use, approved by Ahmed on 2026-11-16; BLong sections added with Phase 18 (2026-11-24), review and automatic moderation with Phase 19 (2026-11-24); BLong's community features paused with Phase 20 (2026-12-09). Edit here; the pages render this Markdown. */
 
 export const LEGAL_UPDATED = "24 November 2026";
 export const LEGAL_CONTACT = "info@ventureweavers.com";
@@ -7,7 +7,7 @@ export const PRIVACY = `This policy explains what personal data VentureWeavers c
 
 ## Who we are
 
-VentureWeavers is a venture house founded by Ahmed Fouad and Karim Hemdan, based in Cairo and working across MENA. It runs five spaces: Outloud, The Venture School (TVS), BRICKR, Eureka (our products lab, home to QuidQuo and Handlr) and BLong. The platform is operated by VentureWeavers. For anything about your data, email [${LEGAL_CONTACT}](mailto:${LEGAL_CONTACT}).
+VentureWeavers is a venture house founded by Ahmed Fouad and Karim Hemdan, based in Cairo and working across MENA. It runs four pillars: Outloud, The Venture School (TVS), BRICKR and Eureka (our products lab, home to QuidQuo, Handlr and BLong), and offers Venture Ecosystem-as-a-Service (VEaaS) to organisations. The platform is operated by VentureWeavers. For anything about your data, email [${LEGAL_CONTACT}](mailto:${LEGAL_CONTACT}).
 
 ## What we collect
 
@@ -33,7 +33,7 @@ We do not sell your personal data, and we do not use it for third-party advertis
 
 Ahmed and Karim, and team members they give access to, can see member details in our admin console. Team members only see the areas they need for their role.
 
-**Other members, in BLong (our community space):** your account is Private unless you make it Public. Any signed-in member can see your name, photo and Ecosystem Roles. If your account is Public, or for members whose follow request you accept, they can also see your bio, country, businesses, LinkedIn and the links you add, and the kinds of VW activity you choose to show (such as shows you attend or programs you join). Your email, phone, payments and requests to the team are never shown to other members. Messages between members are private to the two of you: the team does not read them, except a single message one of you reports.
+**Other members, in BLong:** BLong's community features (following, member messages, communities and discussions) are not available for now; BLong is a product in development in Eureka. What follows applies if and when they return. Your account is Private unless you make it Public. Any signed-in member can see your name, photo and Ecosystem Roles. If your account is Public, or for members whose follow request you accept, they can also see your bio, country, businesses, LinkedIn and the links you add, and the kinds of VW activity you choose to show (such as shows you attend or programs you join). Your email, phone, payments and requests to the team are never shown to other members. Messages between members are private to the two of you: the team does not read them, except a single message one of you reports.
 
 We use these service providers to run the platform. Each only processes data to provide its service to us:
 
@@ -119,7 +119,7 @@ At shows and private sessions, follow the hosts' and venue's instructions.
 
 ## Community guidelines (BLong)
 
-BLong is where members meet, follow each other, message and talk in communities and discussions. In BLong:
+BLong's community features are not available for now; BLong is a product in development in Eureka. If they return, these guidelines apply. In BLong:
 
 - be respectful, even when you disagree
 - no spam, and no selling or pitching to people who haven't asked

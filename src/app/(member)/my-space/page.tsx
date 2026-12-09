@@ -14,6 +14,8 @@ import { myBookings, myMeetLinks, paymentInstructions, type MyBooking } from "@/
 import { createClient } from "@/lib/supabase/server";
 import { ArrowRight } from "lucide-react";
 import { SaveButton } from "@/components/content/member-buttons";
+import { myVeaasRequests } from "@/lib/veaas-queries";
+import { VEAAS_STATUSES } from "@/lib/veaas";
 import { mySavedEntries } from "@/lib/content/queries";
 import { applicationLabel, enrolmentLabel } from "@/lib/tvs/format";
 import { myTvs } from "@/lib/tvs/queries";
@@ -26,10 +28,6 @@ import { WithdrawButton } from "@/components/brickr/brickr-client";
 import { CancelReservation } from "./cancel-button";
 import { businessesOf } from "@/lib/profile/businesses";
 import { ProfileForm, type ProfileValues } from "./profile-form";
-import { PrivacyForm } from "./privacy-form";
-import { MemberAvatar } from "@/components/blong/member-avatar";
-import { UnblockButton } from "@/components/blong/member-actions";
-import { myBlocked, myPrivacy, mySaved } from "@/lib/blong/queries";
 import { NEWS_STATUS } from "@/lib/news/format";
 import { myNews } from "@/lib/news/queries";
 import { FolderKanban, Megaphone } from "lucide-react";
@@ -59,7 +57,6 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
     { value: "news", label: "My news" },
     { value: "saved", label: "Saved", count: savedCount ?? 0 },
     { value: "profile", label: "Profile & settings" },
-    { value: "privacy", label: "Privacy" },
   ];
   const tab = tabs.some((t) => t.value === raw) ? raw! : "tickets";
   const name = p?.full_name || member.email || "Member";
@@ -95,10 +92,6 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
       {tab === "payments" ? <Payments payments={payments} /> : null}
       {tab === "news" ? <News /> : null}
       {tab === "saved" ? <Saved /> : null}
-      {tab === "profile" || tab === "privacy" ? (
-        <LinkTabs label="Profile settings" items={[{ value: "profile", label: "About you" }, { value: "privacy", label: "Privacy" }]} value={tab} hrefFor={(v) => `/my-space?tab=${v}`} />
-      ) : null}
-      {tab === "privacy" ? <Privacy memberId={member.id} /> : null}
       {tab === "profile" ? (
         <div className="grid gap-4 desk:grid-cols-[minmax(0,1fr)_300px]">
           <Card>
@@ -138,34 +131,6 @@ export default async function MySpacePage({ searchParams }: { searchParams: Prom
         </div>
       ) : null}
     </>
-  );
-}
-
-async function Privacy({ memberId }: { memberId: string }) {
-  const [p, blocked] = await Promise.all([myPrivacy(memberId), myBlocked()]);
-  return (
-    <div className="grid gap-4 desk:grid-cols-[minmax(0,1fr)_300px]">
-      <Card>
-        <CardHeader title="Privacy in BLong" action={<Link href={`/blong/members/${memberId}`} scroll={false} className="text-link">See your card</Link>} />
-        <PrivacyForm initial={{ visibility: p.visibility, bio: p.bio ?? "", links: p.links ?? [], activity: p.show_activity ?? [] }} />
-      </Card>
-      <Card>
-        <CardHeader title="Blocked members" />
-        {blocked.length ? (
-          <ul className="flex flex-col gap-2">
-            {blocked.map((b) => (
-              <li key={b.id} className="flex items-center gap-2.5">
-                <MemberAvatar id={b.id} name={b.name} src={b.avatar_url} size={32} />
-                <b className="min-w-0 flex-1 truncate text-[13.5px]">{b.name}</b>
-                <UnblockButton id={b.id} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-[13px] text-faint">Nobody blocked. You can block someone from their page.</p>
-        )}
-      </Card>
-    </div>
   );
 }
 
@@ -287,27 +252,10 @@ async function Payments({ payments }: { payments: MyPayment[] }) {
 }
 
 async function Saved() {
-  const [items, blong] = await Promise.all([mySavedEntries(), mySaved().catch(() => [])]);
-  if (!items.length && !blong.length) return <EmptyState>Save posts, articles, resources and BLong posts or messages to find them here.</EmptyState>;
+  const items = await mySavedEntries();
+  if (!items.length) return <EmptyState>Save posts, articles and resources to find them here.</EmptyState>;
   return (
     <>
-    {blong.length ? (
-      <Card>
-        <h2 className="text-[15px] font-bold">From BLong</h2>
-        <ul className="flex flex-col">
-          {blong.map((b) => (
-            <li key={`${b.kind}:${b.id}`} className="flex items-start gap-3 border-b border-line py-2.5 last:border-b-0">
-              <span className="w-[110px] shrink-0 truncate pt-0.5 text-[11px] font-extrabold tracking-[1.2px] text-faint uppercase">{b.kind === "post" ? "Post" : "Message"}</span>
-              <Link href={b.href} className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-[14px] font-bold hover:underline">{b.body}</span>
-                <span className="block text-[12px] text-faint">{b.author} · {b.place}</span>
-              </Link>
-              <Link href={b.href} aria-label="Open" className="pt-0.5 text-faint hover:text-fg"><ArrowRight size={14} aria-hidden="true" /></Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
-    ) : null}
     {items.length ? (
     <Card>
       <ul className="flex flex-col">
@@ -386,8 +334,8 @@ async function Learning() {
 }
 
 async function Requests() {
-  const [reqs, { applications }] = await Promise.all([myRequests(), myTvs()]);
-  if (!reqs.length && !applications.length) {
+  const [reqs, { applications }, veaas] = await Promise.all([myRequests(), myTvs(), myVeaasRequests()]);
+  if (!reqs.length && !applications.length && !veaas.length) {
     return (
       <EmptyState>
         Your meeting requests appear here. <Link className="font-bold text-link" href="/brickr">Book a conversation</Link>
@@ -419,6 +367,32 @@ async function Requests() {
             </div>
             <StatusPill tone={r.status === "won" ? "ok" : r.status === "declined" ? "draft" : "blue"}>{applicationLabel(r.status)}</StatusPill>
             {r.status === "new" ? <WithdrawButton id={r.id} /> : null}
+          </li>
+        ))}
+        {veaas.map((v) => (
+          <li key={v.id} className="flex flex-wrap items-start gap-3 border-b border-line py-3 last:border-b-0">
+            <span className="inline-flex h-6 items-center rounded-full bg-[color-mix(in_srgb,#8DBF2E_22%,transparent)] px-2.5 text-[11.5px] font-extrabold text-[#B4DD5E]">VEaaS</span>
+            <div className="flex min-w-[200px] flex-1 flex-col gap-0.5">
+              <b className="text-[14px]">{v.organisation} · {v.scope}</b>
+              <span className="text-[12.5px] text-faint">Sent {formatDate(v.created_at)}{v.status === "new" ? " · we review requests within 2 working days" : ""}</span>
+              {v.meeting_link && v.status === "link_sent" ? (
+                <a href={v.meeting_link} target="_blank" rel="noopener noreferrer" className="text-[13px] font-bold text-link">Book a call with the partners</a>
+              ) : null}
+            </div>
+            <StatusPill tone={v.status === "link_sent" ? "ok" : v.status === "closed" ? "draft" : "blue"}>{VEAAS_STATUSES[v.status]}</StatusPill>
+          </li>
+        ))}
+        {veaas.map((v) => (
+          <li key={v.id} className="flex flex-wrap items-start gap-3 border-b border-line py-3 last:border-b-0">
+            <span className="inline-flex h-6 items-center rounded-full bg-[color-mix(in_srgb,#8DBF2E_22%,transparent)] px-2.5 text-[11.5px] font-extrabold text-[#B4DD5E]">VEaaS</span>
+            <div className="flex min-w-[200px] flex-1 flex-col gap-0.5">
+              <b className="text-[14px]">{v.organisation} · {v.scope}</b>
+              <span className="text-[12.5px] text-faint">Sent {formatDate(v.created_at)}{v.status === "new" ? " · we review requests within 2 working days" : ""}</span>
+              {v.meeting_link && v.status === "link_sent" ? (
+                <a href={v.meeting_link} target="_blank" rel="noopener noreferrer" className="text-[13px] font-bold text-link">Book a call with the partners</a>
+              ) : null}
+            </div>
+            <StatusPill tone={v.status === "link_sent" ? "ok" : v.status === "closed" ? "draft" : "blue"}>{VEAAS_STATUSES[v.status]}</StatusPill>
           </li>
         ))}
         {applications.map((a) => (

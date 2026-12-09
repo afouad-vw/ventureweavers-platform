@@ -94,4 +94,4 @@ export const PAGE_PERMS: Record<string, Perm[]> = {
 };
 
 /** Upload targets (images, brochures, files) are open to anyone who manages content of some kind. */
-export const UPLOAD_PERMS: Perm[] = ["content.manage", "tvs.manage", "events.manage", "brickr.manage", "publishing.manage", "library.manage", "classroom.manage", "projects.manage"];
+export const UPLOAD_PERMS: Perm[] = ["content.manage", "tvs.manage", "events.manage", "brickr.manage", "publishing.manage", "library.manage", "classroom.manage", "projects.manage", "quidquo.manage"];

@@ -7,16 +7,17 @@ import { WeaveHero } from "@/components/ui/weave";
 import { StatusPill, ThreadTag } from "@/components/ui/tag";
 import { getMember } from "@/lib/auth/guards";
 import { myWaitlist, qqStages } from "@/lib/brickr/queries";
-import { PRODUCT_INFO, PRODUCTS, productHref } from "@/lib/eureka";
+import { PRODUCTS, productHref } from "@/lib/eureka";
+import { loadProducts } from "@/lib/eureka-server";
 
 export const metadata: Metadata = { title: "Eureka" };
 
 export default async function EurekaPage() {
-  const member = await getMember();
+  const [member, infos] = await Promise.all([getMember(), loadProducts()]);
   const rows = await Promise.all(
     PRODUCTS.map(async (p) => {
       const [stages, mine] = await Promise.all([qqStages(p), member ? myWaitlist(member.id, p) : null]);
-      return { info: PRODUCT_INFO[p], stages, mine };
+      return { info: infos[p], stages, mine };
     }),
   );
 
@@ -26,7 +27,7 @@ export default async function EurekaPage() {
         id="eureka-weave"
         above={<ThreadTag thread="QuidQuo" label="Eureka · Products lab" />}
         title="Eureka"
-        description="Our products lab. We build AI products for the people we work with, in the open. Follow each one and be first in when it opens."
+        description="Our products lab: QuidQuo, Handlr and BLong, built in the open. Follow each one and be first in when it opens."
       />
       <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))]">
         {rows.map(({ info, stages, mine }) => {
@@ -35,8 +36,8 @@ export default async function EurekaPage() {
           return (
             <Tilt key={info.key} className="flex min-w-0 rounded-[20px]">
               <article className="glass vw-surface flex min-w-0 flex-1 flex-col border">
-                <ProductBanner product={info.key} className="flex h-[150px] items-center justify-center rounded-t-[19px]">
-                  <ProductLogo product={info.key} height={46} />
+                <ProductBanner info={info} className="flex h-[150px] items-center justify-center rounded-t-[19px]">
+                  <ProductLogo info={info} height={46} />
                   {mine ? <span className="absolute top-3 right-3"><StatusPill tone="ok">On the waitlist</StatusPill></span> : null}
                 </ProductBanner>
                 <div className="flex flex-1 flex-col gap-2 p-3.5">

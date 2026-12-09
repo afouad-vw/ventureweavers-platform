@@ -1,12 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Activity, ArrowLeft, Bell, BookMarked, BookOpen, Bookmark, Bot, BrickWall, Briefcase, ChevronLeft, ChevronRight, ClipboardList, Compass, Cpu, CreditCard, FlaskConical,
-  GraduationCap, House, Inbox, LogOut, Megaphone, MessageSquare, MessagesSquare, Mic, Network, MonitorPlay, Presentation, Radio, Search, SlidersHorizontal, Ticket, User, Users, X,
+  Activity, ArrowLeft, Bell, BookMarked, BookOpen, Bookmark, Bot, BrickWall, Briefcase, CalendarPlus, ChevronLeft, ChevronRight, ClipboardList, Compass, Cpu, CreditCard, FlaskConical,
+  GraduationCap, House, Inbox, LayoutGrid, LogOut, Megaphone, MessageSquare, MessagesSquare, Mic, Network, MonitorPlay, Presentation, Radio, Search, SlidersHorizontal, Ticket, User, Users, X,
   type LucideIcon,
 } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
@@ -15,8 +14,6 @@ import type { Notice } from "@/lib/notifications/format";
 import { MessagesButton } from "@/components/shell/messages-button";
 import { fetchNotifications } from "@/app/(member)/notification-actions";
 import { badgeText, unreadCount } from "@/lib/notifications/format";
-import { SCENES } from "./scenes";
-import { SceneView } from "./scene-view";
 import { VwLogo } from "./vw-logo";
 import "./house.css";
 
@@ -24,7 +21,17 @@ const ICONS: Record<string, LucideIcon> = {
   mic: Mic, cap: GraduationCap, bricks: BrickWall, cpu: Cpu, user: User, radio: Radio, play: MonitorPlay, book: BookOpen, board: Presentation,
   users: Users, brief: Briefcase, compass: Compass, activity: Activity, list: ClipboardList, ticket: Ticket, learn: BookMarked, inbox: Inbox,
   card: CreditCard, mega: Megaphone, mark: Bookmark, sliders: SlidersHorizontal, out: LogOut, msg: MessageSquare, search: Search, house: House, bell: Bell, chat: MessagesSquare, net: Network, lab: FlaskConical, bot: Bot,
+  grid: LayoutGrid, calplus: CalendarPlus,
 };
+
+/** The particle field's name for each slide's form (Eureka's key stays "quidquo" in the app). */
+const FORM_NAME: Partial<Record<SpaceKey, string>> = { outloud: "outloud", tvs: "tvs", brickr: "brickr", quidquo: "eureka", veaas: "veaas" };
+const PILLARS = SLIDES.filter((s) => s.n);
+
+type FieldTarget = { name: string; rect?: DOMRect | { left: number; top: number; width: number; height: number }; deck?: Element; deckRest?: { left: number; top: number; width: number; height: number }; tiles?: Element[]; dim: number } | null;
+declare global {
+  interface Window { VW_APP?: { resolve: () => FieldTarget }; VWField?: { focus: (k: string | null) => void }; __vwFieldLoaded?: boolean }
+}
 
 export type HouseMember = { name: string; firstName: string; initials: string; avatar?: string | null } | null;
 
@@ -37,6 +44,8 @@ const still = () => typeof window !== "undefined" && window.matchMedia("(prefers
 export function HouseShell({ member, live = false, notifications = [], unreadMessages = 0, soon = [], children }: {
   member: HouseMember; live?: boolean; notifications?: Notice[]; unreadMessages?: number; soon?: string[]; children: React.ReactNode;
 }) {
+  const slideNow = useRef(0);
+  const openNow = useRef(false);
   const pathname = usePathname();
   const params = useSearchParams();
   const router = useRouter();
@@ -46,6 +55,45 @@ export function HouseShell({ member, live = false, notifications = [], unreadMes
   const [slide, setSlide] = useState(0);
   const panelOpen = pathname !== "/";
   const meta = panelMeta(pathname, params.toString());
+  slideNow.current = slide;
+  openNow.current = panelOpen;
+
+  // The particle field (public/web/field.js, shared with the website) asks what is on screen: the five forms on Home,
+  // one form per pillar, nothing on My space. It reads the slide being moved to, so a shape dissolves the moment a move starts.
+  useEffect(() => {
+    window.VW_APP = {
+      resolve() {
+        const i = slideNow.current, s = SLIDES[i], el = track.current?.children[i] as HTMLElement | undefined, tr = track.current;
+        if (!s || !el || !tr) return null;
+        const dim = openNow.current ? 0.25 : 1;
+        if (s.key === "me") return { name: "ambient", dim: 0 };
+        // Where a box will sit once its slide has settled (slides slide and scale while moving).
+        const wrap = el.querySelector(".hs-scene-wrap") as HTMLElement | null;
+        const rest = (box: Element) => {
+          const b = box.getBoundingClientRect(), t = tr.getBoundingClientRect();
+          if (!wrap) return { left: b.left, top: b.top, width: b.width, height: b.height };
+          const ir = wrap.getBoundingClientRect(), sc = ir.width / Math.max(1, wrap.offsetWidth);
+          const icx = ir.left + ir.width / 2, icy = ir.top + ir.height / 2;
+          const wcx = t.left + wrap.offsetLeft + wrap.offsetWidth / 2;
+          const cx = wcx + (b.left + b.width / 2 - icx) / sc, cy = icy + (b.top + b.height / 2 - icy) / sc, w = b.width / sc, h = b.height / sc;
+          return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
+        };
+        if (s.key === "house") {
+          const deck = el.querySelector(".hs-lineup");
+          return deck ? { name: "deck", deck, deckRest: rest(deck), tiles: Array.from(el.querySelectorAll("[data-tile]")), dim } : null;
+        }
+        const box = el.querySelector(".hs-bld");
+        return box && FORM_NAME[s.key] ? { name: FORM_NAME[s.key]!, rect: rest(box), dim } : null;
+      },
+    };
+    if (!window.__vwFieldLoaded) {
+      window.__vwFieldLoaded = true;
+      const sc = document.createElement("script");
+      sc.type = "module";
+      sc.src = "/web/field.js";
+      document.body.appendChild(sc);
+    }
+  }, []);
 
   // Morph: each slide knows how far it is from the centre (--p, -1 to 1) and the CSS slides, scales and fades it.
   // Only slides whose value changed are touched, so off-screen slides cost nothing per frame.
@@ -180,8 +228,8 @@ export function HouseShell({ member, live = false, notifications = [], unreadMes
         <span className="hs-orb a" />
         <span className="hs-orb b" />
         <span className="hs-glow" style={{ backgroundColor: SLIDES[slide].colour }} />
-        <span className="hs-grain" />
       </div>
+      <canvas id="field" className={`hs-field ${SLIDES[slide].key === "me" ? "off" : ""}`} aria-hidden="true" />
 
       <header className="hs-top">
         <Link href="/?s=house" className="hs-logo" aria-label="VentureWeavers home" onClick={() => go(0)}>
@@ -222,27 +270,43 @@ export function HouseShell({ member, live = false, notifications = [], unreadMes
       <main className="hs-stage" aria-hidden={panelOpen ? true : undefined} inert={panelOpen ? true : undefined}>
         <div className="hs-track" ref={track} onScroll={onScroll} onWheel={stopGlide} onPointerDown={stopGlide}>
           {SLIDES.map((s, i) => (
-            <section key={s.key} className={`hs-slide ${i === slide ? "on" : ""}`} aria-label={s.name} style={{ "--c": s.colour, "--t": s.tint } as React.CSSProperties}>
-              <div className="hs-scene-wrap">
-                {s.key === "me" ? <MeHero member={member} /> : <SceneView scene={SCENES[s.key]!} eager={i <= 1} onSpot={toSpace} />}
-              </div>
-              <div className="hs-cap">
-                <span className="hs-kick">{s.key === "me" && member ? `Welcome back, ${member.firstName}` : s.kicker}</span>
-                {i === 0 ? (
-                  <h1 className="hs-ttl hs-ttl-logo">
-                    <Image src="/brand/logo-on-dark.svg" alt="VentureWeavers" width={360} height={25} />
-                  </h1>
-                ) : (
-                  <h2 className="hs-ttl">{s.name}</h2>
-                )}
-                <p className="hs-line">{s.line}</p>
-              </div>
-              {s.dock.length ? <Dock items={s.dock} onSpace={toSpace} soon={soon} /> : null}
+            <section key={s.key} className={`hs-slide hs-s-${s.key} ${i === slide ? "on" : ""}`} aria-label={s.key === "house" ? "Home" : s.name} style={{ "--c": s.colour, "--t": s.tint } as React.CSSProperties}>
+              {s.key === "house" ? (
+                <div className="hs-scene-wrap hs-home">
+                  <div className="hs-hm-head">
+                    <span className="hs-kick">{member ? `Welcome back, ${member.firstName}` : "Welcome to VentureWeavers"}</span>
+                    <h1 className="hs-hm-ttl">Your pillars</h1>
+                  </div>
+                  <div className="hs-lineup">
+                    {PILLARS.map((p, k) => (
+                      <button key={p.key} type="button" className="hs-ln" style={{ "--c": p.colour, "--t": p.tint, "--i": k } as React.CSSProperties}
+                        onClick={() => toSpace(p.key)} onPointerEnter={() => window.VWField?.focus(FORM_NAME[p.key] ?? null)} onPointerLeave={() => window.VWField?.focus(null)}
+                        onFocus={() => window.VWField?.focus(FORM_NAME[p.key] ?? null)} onBlur={() => window.VWField?.focus(null)}>
+                        <span className="hs-ln-vis" data-tile={FORM_NAME[p.key]} />
+                        <span className="hs-ln-txt"><small>{p.n} · {p.tag}</small><b>{p.key === "tvs" ? "TVS" : p.name}</b></span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {s.word ? <div className="hs-word" aria-hidden="true">{s.word}</div> : null}
+                  <div className="hs-scene-wrap">
+                    {s.key === "me" ? <MeHero member={member} /> : <Link href={s.dock[0]?.href ?? "/"} scroll={false} className="hs-bld" aria-label={`Open ${s.name}`} />}
+                  </div>
+                  <div className="hs-cap">
+                    <span className="hs-kick">{s.key === "me" && member ? `Welcome back, ${member.firstName}` : s.kicker}</span>
+                    <h2 className="hs-ttl">{s.name}</h2>
+                    <p className="hs-line">{s.line}</p>
+                  </div>
+                  {s.dock.length ? <Dock items={s.dock} onSpace={toSpace} soon={soon} /> : null}
+                </>
+              )}
             </section>
           ))}
         </div>
         <button type="button" className={`hs-nav prev ${slide === 0 ? "off" : ""}`} aria-label="Previous space" onClick={() => go(slide - 1)}><ChevronLeft size={22} aria-hidden="true" /></button>
-        <button type="button" className={`hs-nav next ${slide === SLIDES.length - 1 ? "off" : ""}`} aria-label={`Next space: ${next.short}`} onClick={() => go(slide + 1)}>
+        <button type="button" className={`hs-nav next ${slide === SLIDES.length - 1 || slide === 0 ? "off" : ""}`} aria-label={`Next space: ${next.short}`} onClick={() => go(slide + 1)}>
           <span className="hs-nx">{next.short}</span><ChevronRight size={22} aria-hidden="true" />
         </button>
       </main>
@@ -372,7 +436,7 @@ function Dock({ items, onSpace, soon }: { items: DockItem[]; onSpace: (k: SpaceK
           const inner = (
             <>
               <span className="hs-o-c">{/* eslint-disable-next-line @next/next/no-img-element -- small SVG logo */}
-              {d.img ? <img src={d.img} alt="" className="hs-o-img" aria-hidden="true" /> : <Icon size={22} strokeWidth={1.7} aria-hidden="true" />}{soon.some((p) => d.href.startsWith(p)) ? <span className="hs-o-soon">Soon</span> : null}</span>
+              {d.img ? <img src={d.img} alt="" className="hs-o-img" aria-hidden="true" /> : d.text ? <span className="hs-o-txt" aria-hidden="true">{d.text}</span> : <Icon size={22} strokeWidth={1.7} aria-hidden="true" />}{soon.some((p) => d.href.startsWith(p)) ? <span className="hs-o-soon">Soon</span> : null}</span>
               <span className="hs-o-l">{d.label}</span>
             </>
           );

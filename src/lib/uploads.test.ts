@@ -38,3 +38,18 @@ describe("upload checks", () => {
     expect(cleanFileName("???.zip")).toBe("file.zip");
   });
 });
+
+import { safeSvg } from "./uploads";
+describe("safeSvg", () => {
+  it("accepts plain SVG logos", () => {
+    expect(safeSvg('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10z"/></svg>')).toBe(true);
+    expect(safeSvg("<!-- logo --><svg viewBox='0 0 1 1'></svg>")).toBe(true);
+  });
+  it("refuses scripts, handlers and other documents", () => {
+    expect(safeSvg('<svg><script>alert(1)</script></svg>')).toBe(false);
+    expect(safeSvg('<svg onload="alert(1)"></svg>')).toBe(false);
+    expect(safeSvg('<svg><a href="javascript:alert(1)">x</a></svg>')).toBe(false);
+    expect(safeSvg('<svg><foreignObject><div/></foreignObject></svg>')).toBe(false);
+    expect(safeSvg("<html><svg></svg></html>")).toBe(false);
+  });
+});

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { isHouseLook, isMentorship, panelMeta, SLIDES, slideIndex } from "./house";
 
 describe("house slides", () => {
-  it("has the house, five spaces and My space in order", () => {
-    expect(SLIDES.map((s) => s.key)).toEqual(["house", "outloud", "tvs", "brickr", "quidquo", "blong", "me"]);
+  it("has Home, four pillars, VEaaS and My space in order", () => {
+    expect(SLIDES.map((s) => s.key)).toEqual(["house", "outloud", "tvs", "brickr", "quidquo", "veaas", "me"]);
     expect(SLIDES[0].dock).toEqual([]);
     expect(slideIndex("me")).toBe(6);
   });
@@ -12,8 +12,8 @@ describe("house slides", () => {
     expect(labels("outloud")).toEqual(["Live content", "Digital content", "Blogs"]);
     expect(labels("tvs")).toEqual(["Programs", "Masterclasses", "Private programs"]);
     expect(labels("brickr")).toEqual(["Fractional services", "Mentorship"]);
-    expect(labels("quidquo")).toEqual(["All products", "QuidQuo", "Handlr"]);
-    expect(labels("blong")).toEqual(["Communities", "Discussions", "Networking"]);
+    expect(labels("quidquo")).toEqual(["All products", "QuidQuo", "Handlr", "BLong"]);
+    expect(labels("veaas")).toEqual(["Overview", "Request a meeting"]);
     expect(labels("me")).toEqual(["Tickets", "Learning", "Requests", "Payments", "My news", "Saved", "Profile settings", "Sign out"]);
   });
 });
@@ -30,13 +30,9 @@ describe("panelMeta", () => {
     expect(panelMeta("/eureka/quidquo").spaceName).toBe("Eureka");
     expect(panelMeta("/my-space", "?tab=profile").title).toBe("Profile settings");
     expect(panelMeta("/my-space", "").title).toBe("Tickets");
-    expect(panelMeta("/my-space", "?tab=privacy").title).toBe("Profile settings");
-    expect(panelMeta("/blong/networking", "?tab=requests").title).toBe("Networking");
-    expect(panelMeta("/blong/members/00000000-0000-0000-0000-000000000001").detail).toBe(true);
-    expect(panelMeta("/blong/communities").space).toBe("blong");
-    expect(panelMeta("/blong/networking").detail).toBe(false);
-    expect(panelMeta("/blong/discussions/raising-a-pre-seed-1a2b3c").detail).toBe(true);
-    expect(panelMeta("/blong/discussions", "?tab=joined").title).toBe("Discussions");
+    expect(panelMeta("/eureka/blong").title).toBe("BLong");
+    expect(panelMeta("/veaas").title).toBe("Overview");
+    expect(panelMeta("/veaas/request").space).toBe("veaas");
   });
   it("puts each page behind the right space", () => {
     expect(panelMeta("/live").space).toBe("outloud");

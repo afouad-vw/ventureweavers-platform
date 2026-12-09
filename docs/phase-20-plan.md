@@ -1,6 +1,6 @@
 # Phase 20 plan: four spaces + VEaaS, and the new realistic look
 
-Status: **updated with Ahmed's decisions (2026-12-06); waiting for a final OK on 20c (database changes)**. Asked by Ahmed.
+Status: **live (2026-12-09)**. 20c approved by Ahmed on 2026-12-09. The look changed after this plan was written: the particle field replaced the complex images (see CLAUDE.md, Visual direction and Phase 20 live). Asked by Ahmed.
 
 ## What changes and why
 

@@ -3,7 +3,8 @@
 import { audit, requireAdmin } from "@/lib/auth/guards";
 import { UPLOAD_PERMS } from "@/lib/auth/permissions";
 import { createServiceClient } from "@/lib/supabase/service";
-import { checkUpload, cleanFileName, contentMatches, extOf, sniff, UPLOAD_RULES, type UploadTarget } from "@/lib/uploads";
+import { can } from "@/lib/auth/permissions";
+import { checkUpload, cleanFileName, contentMatches, extOf, safeSvg, sniff, UPLOAD_RULES, type UploadTarget } from "@/lib/uploads";
 
 const TARGETS = Object.keys(UPLOAD_RULES) as UploadTarget[];
 const PATH = /^(files\/|proposals\/)?\d{4}-\d{2}\/[0-9a-f-]{36}\.[a-z0-9]{1,5}$/;
@@ -17,8 +18,9 @@ export async function startUpload(
   name: string,
   size: number,
 ): Promise<{ ok: true; path: string; url: string; contentType: string } | { ok: false; error: string }> {
-  await requireAdmin(UPLOAD_PERMS);
+  const who = await requireAdmin(UPLOAD_PERMS);
   if (!TARGETS.includes(target)) return { ok: false, error: "Unknown upload." };
+  if (target === "product-logos" && !can(who, "quidquo.manage")) return { ok: false, error: "You can't change product logos." };
   const bad = checkUpload(target, name, size);
   if (bad) return { ok: false, error: bad };
   const ext = extOf(name) === "jpeg" ? "jpg" : extOf(name);
@@ -45,7 +47,8 @@ export async function finishUpload(
   if (error || !blob) return { ok: false, error: "The upload didn't arrive. Please try again." };
   const head = new Uint8Array(await blob.slice(0, 16).arrayBuffer());
   const ext = extOf(path);
-  if (blob.size > UPLOAD_RULES[target].maxBytes || !contentMatches(ext, sniff(head))) {
+  const fits = ext === "svg" ? target === "product-logos" && safeSvg(await blob.text()) : contentMatches(ext, sniff(head));
+  if (blob.size > UPLOAD_RULES[target].maxBytes || !fits) {
     await bucket.remove([path]);
     return { ok: false, error: `That file isn't really ${UPLOAD_RULES[target].kind}.` };
   }

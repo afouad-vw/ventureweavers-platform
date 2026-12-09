@@ -8,7 +8,7 @@ const SPACES = [
   { name: "The Venture School", colour: COLOURS.tvs },
   { name: "BRICKR", colour: COLOURS.brickr },
   { name: "Eureka", colour: COLOURS.quidquo },
-  { name: "BLong", colour: COLOURS.blong },
+  { name: "VEaaS", colour: COLOURS.veaas },
 ];
 
 /** Sign in, Join and the other account pages: logo and a glass card centred on the dark backdrop. */
